@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <title>MCLOVIN vs 90s INTERNET - STUDIO MURENA</title>
+    <style>
+        /* ESTETICA BASE */
+        body { 
+            background: #000 url('https://www.transparenttextures.com/patterns/stardust.png');
+            color: #00ff00; 
+            font-family: "Courier New", monospace; 
+            display: flex; justify-content: center; align-items: center;
+            height: 100vh; margin: 0; overflow: hidden;
+            transition: background-color 0.2s;
+        }
+
+        .flash-white { background-color: #fff !important; }
+
+        #os-window {
+            width: 800px; background: #c0c0c0; border: 3px outset #fff;
+            box-shadow: 15px 15px 0px rgba(0,0,0,0.8); position: relative; z-index: 5;
+        }
+
+        .title-bar {
+            background: linear-gradient(90deg, #000080, #1084d0); color: white;
+            padding: 4px 10px; font-weight: bold; display: flex; justify-content: space-between;
+        }
+
+        /* ARENA DI BATTAGLIA (POKEMON STYLE) */
+        #animation-zone {
+            height: 180px; background: #222; margin: 10px; border: 3px inset #808080;
+            position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center;
+            background-image: linear-gradient(#444 1px, transparent 1px), linear-gradient(90deg, #444 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+
+        #mclovin {
+            width: 70px; height: 70px; 
+            background: #f0d0b0; border: 3px solid #000;
+            position: relative; display: flex; flex-direction: column; align-items: center;
+            box-shadow: 5px 5px 0px #444;
+        }
+        #mclovin::before { content: "🕶️"; font-size: 24px; margin-top: 5px; } 
+        #mclovin::after { content: "👕"; font-size: 35px; position: absolute; bottom: -5px; }
+
+        .pokemon-jump { animation: poke-jump 0.5s ease-out; }
+        @keyframes poke-jump {
+            0%, 100% { transform: translateY(0) scale(1); }
+            50% { transform: translateY(-40px) scale(1.1); }
+        }
+
+        .item-macgyver { 
+            font-size: 40px; position: absolute; top: 20px; right: 40px;
+            filter: drop-shadow(2px 2px 0px #000); display: none;
+            animation: bounce 0.5s infinite alternate;
+        }
+        @keyframes bounce { from { transform: translateY(0); } to { transform: translateY(-10px); } }
+
+        /* TESTO E INPUT */
+        #output {
+            background: #000; height: 220px; margin: 10px; padding: 15px;
+            border: 2px inset #fff; overflow-y: auto; font-size: 15px; color: #00ff00;
+        }
+
+        .action-text { color: #ffff00; font-weight: bold; margin: 5px 0; }
+
+        .input-area { padding: 10px; background: #c0c0c0; display: flex; gap: 10px; }
+        input { flex-grow: 1; background: #000; border: 2px inset #fff; color: #00ff00; padding: 10px; font-size: 16px; }
+        button { background: #c0c0c0; border: 2px outset #fff; padding: 10px 20px; cursor: pointer; font-weight: bold; }
+
+        .shake { animation: shake 0.3s; }
+        @keyframes shake {
+            0% { transform: translate(1px, 1px); }
+            20% { transform: translate(-3px, 0px); }
+            40% { transform: translate(3px, 2px); }
+            100% { transform: translate(0, 0); }
+        }
+        .blink { animation: blinker 1s linear infinite; }
+        @keyframes blinker { 50% { opacity: 0; } }
+    </style>
+</head>
+<body>
+
+<div id="os-window">
+    <div class="title-bar">
+        <span>McLovin_vs_TheInternet.exe - <span id="lvl-num">1</span>/10</span>
+        <span>[?][X]</span>
+    </div>
+
+    <div id="animation-zone">
+        <div id="mclovin"></div>
+        <div id="item-box" class="item-macgyver">🖇️</div>
+        <div id="pokemon-msg" style="position:absolute; top:10px; left:10px; background:rgba(255,255,255,0.9); color:#000; padding:5px; border:2px solid #000; display:none; font-size:12px; font-weight:bold;">
+            MCLOVIN usa MACGYVER!
+        </div>
+    </div>
+
+    <div id="output">
+        <p style="color: #ff00ff;"><b>MCLOVIN:</b> "Aaaaaah! Cercavo le date estive di Studio Murena e sono caduto in un wormhole del 1996! Aiutami a hackerare la realtà per tornare al futuro!"</p>
+        <hr>
+        <p id="game-text">Caricamento indizi...</p>
+    </div>
+
+    <div class="input-area">
+        <input type="text" id="user-input" placeholder="Scrivi qui..." autofocus autocomplete="off">
+        <button onclick="checkAnswer()">INVIA</button>
+    </div>
+</div>
+
+<script>
+    let step = 0;
+    const mclovin = document.getElementById('mclovin');
+    const itemBox = document.getElementById('item-box');
+    const pokemonMsg = document.getElementById('pokemon-msg');
+    const gameText = document.getElementById('game-text');
+    const userInput = document.getElementById('user-input');
+    const lvlNum = document.getElementById('lvl-num');
+    const output = document.getElementById('output');
+
+    const levels = [
+        { q: "Qual è il titolo del primo album degli Studio Murena (2018)?", a: ["crunchy bites"], action: "Sblocca il primo circuito con una graffetta!", item: "🖇️" },
+        { q: "Chi è il rapper e voce del gruppo?", a: ["carma"], action: "Hackerando la scheda audio con una gomma da masticare!", item: "🍬" },
+        { q: "Chi martella sulla batteria?", a: ["marco", "marco falcon"], action: "Usa un floppy disk per deviare il segnale!", item: "💾" },
+        { q: "Chi si dimena al basso?", a: ["maurizio", "maurizio gazzola"], action: "Crea un ponte radio con un appendino!", item: "🧥" },
+        { q: "Chi suona le corde giuste nel gruppo?", a: ["amedeo", "amedeo nan"], action: "Inverte la polarità del modem 56k!", item: "🌐" },
+        { q: "Chi è la mente elettronica?", a: ["giovanni", "giovanni ferrazzi"], action: "Usa un cavo MIDI per bypassare il firewall!", item: "🔌" },
+        { q: "Come si chiama l'album omonimo uscito nel 2021?", a: ["studio murena"], action: "Distorce lo spazio-tempo col feedback!", item: "🎸" },
+        { q: "Qual è il titolo del brano con il feat di Danno?", a: ["marionette"], action: "Scrive il codice sorgente su uno scontrino!", item: "🧾" },
+        { q: "Quale singolo ci porta in un deserto distorto e psichedelico?", a: ["wadirum"], action: "Beve un caffè virtuale: velocità raddoppiata!", item: "☕" },
+        { q: "ULTIMA SFIDA: Come definite il genere degli Studio Murena (un mix di Jazz e Rap)?", a: ["jazzcore", "jazz-core"], action: "ROMPE LA BARRIERA DEL 1996!", item: "🌀" }
+    ];
+
+    function initGame() {
+        gameText.innerHTML = `<b>LEVEL ${step + 1}:</b> ${levels[step].q}`;
+    }
+
+    function checkAnswer() {
+        const val = userInput.value.toLowerCase().trim();
+        const current = levels[step];
+
+        if (current.a.includes(val)) {
+            triggerPokemonAnimation(current.action, current.item);
+            step++;
+            userInput.value = "";
+            
+            if (step < levels.length) {
+                setTimeout(() => {
+                    gameText.innerHTML = `<b>LEVEL ${step + 1}:</b> ${levels[step].q}`;
+                    lvlNum.innerText = step + 1;
+                    output.scrollTo(0, output.scrollHeight);
+                }, 1500);
+            } else {
+                setTimeout(showEnding, 1500);
+            }
+        } else {
+            document.getElementById('os-window').classList.add('shake');
+            setTimeout(() => document.getElementById('os-window').classList.remove('shake'), 300);
+        }
+    }
+
+    function triggerPokemonAnimation(action, item) {
+        document.body.classList.add('flash-white');
+        setTimeout(() => document.body.classList.remove('flash-white'), 100);
+
+        mclovin.classList.add('pokemon-jump');
+        itemBox.innerText = item;
+        itemBox.style.display = "block";
+        pokemonMsg.style.display = "block";
+        
+        const p = document.createElement('p');
+        p.className = "action-text";
+        p.innerText = ">> CRITICO! McLovin " + action;
+        output.appendChild(p);
+        output.scrollTo(0, output.scrollHeight);
+
+        setTimeout(() => {
+            mclovin.classList.remove('pokemon-jump');
+            itemBox.style.display = "none";
+            pokemonMsg.style.display = "none";
+        }, 1200);
+    }
+
+    function showEnding() {
+        // EFFETTO FINALE: ESPLOSIONE DI COLORE
+        document.body.style.background = "linear-gradient(45deg, #ff00ff, #00ffff)";
+        document.getElementById('os-window').innerHTML = `
+            <div class="title-bar" style="background: #000;"><span>!!! SISTEMA REBORN - ANNO 2026 !!!</span></div>
+            <div style="padding:40px; text-align:center; color:#000; font-family: sans-serif;">
+                <h1 class="blink" style="font-size:50px; margin-bottom:10px;">MISSIONE COMPIUTA!</h1>
+                <p style="font-size:20px;">McLovin ha rotto lo schermo del tempo.</p>
+                <div style="font-size:100px; margin:20px 0;">🚀</div>
+                <div style="background:#000; color:#fff; padding:20px; border:5px solid #fff; box-shadow: 10px 10px 0px #ff00ff;">
+                    <h2 style="margin:0; font-size:28px;">SCOPERTA NUOVA DATA:</h2>
+                    <h1 style="font-size:45px; color:#00ff00; margin:10px 0;">18 GIUGNO 2026</h1>
+                    <h2 style="margin:0;">CIRCOLO MAGNOLIA - MILANO</h2>
+                    <p style="font-weight:bold; letter-spacing:3px; margin-top:15px;">STUDIOMURENA.NET</p>
+                </div>
+                <p style="margin-top:20px; font-weight:bold;">Tanti ospiti, un solo grande glitch nel futuro. Ci vediamo lì.</p>
+            </div>
+        `;
+    }
+
+    userInput.addEventListener("keypress", (e) => { if (e.key === "Enter") checkAnswer(); });
+    initGame();
+</script>
+
+</body>
+</html>
